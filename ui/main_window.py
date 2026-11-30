@@ -18,6 +18,8 @@ import tkinter as tk
 from tkinter import ttk
 
 from models.user import User
+from ui.change_view import ChangeView
+from ui.course_view import CourseView
 from ui.placeholder import PlaceholderView
 from ui.student_view import StudentView
 
@@ -51,30 +53,8 @@ class MainWindow(ttk.Frame):
         # ---------------- 1. 学生档案（P1 组长，已完整实现） ----------------
         notebook.add(StudentView(notebook), text="  学生档案  ")
 
-        # ---------------- 2. 课程管理（P5） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "课程管理",
-                "P5",
-                [
-                    "复制 ui/student_view.py → ui/course_view.py，把 Student 换成 Course",
-                    "字段：编号 cno、名称 cname、学分 credit、教师、教室、星期、节次、容量",
-                    "增删改查用现成的 CourseDAO.add / update / list_all / cno_exists",
-                    "删除用继承来的 BaseDAO.delete_by_id(course_id)，有选课或成绩会被拦住",
-                    "星期用下拉框（1~7），容量填数字，学分 0~20",
-                ],
-                [
-                    "CourseDAO.add(course) -> int",
-                    "CourseDAO.update(course) -> int",
-                    "CourseDAO.list_all() -> list[Course]",
-                    "CourseDAO.cno_exists(cno, exclude_id=None) -> bool",
-                    "BaseDAO.delete_by_id(course_id) -> int   # 父类继承来的",
-                ],
-                view_file="ui/course_view.py",
-            ),
-            text="  课程管理  ",
-        )
+        # ---------------- 2. 课程管理（P5，已完成） ----------------
+        notebook.add(CourseView(notebook), text="  课程管理  ")
 
         # ---------------- 3. 选课与课表（P4） ----------------
         notebook.add(
@@ -201,31 +181,8 @@ class MainWindow(ttk.Frame):
             text="  考勤管理  ",
         )
 
-        # ---------------- 8. 学籍异动（P5） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "学籍异动",
-                "P5",
-                [
-                    "子页一：提交申请（选学生 + 选类型 + 填理由）→ ChangeRequestDAO.apply",
-                    "子页二：待审批列表（含学生姓名、类型、理由），「通过」「驳回」两个按钮",
-                    "通过调 approve：它会同时改学生学籍（休学/退学/复学），这是审批的核心",
-                    "审批完立刻刷新列表，并提示「已通过，学籍改为休学」",
-                    "注意 approve 已经做了事务回滚，界面只要接住异常弹提示",
-                ],
-                [
-                    "ChangeRequestDAO.apply(student_id, type_, reason, apply_date) -> int",
-                    "ChangeRequestDAO.approve(request_id, reviewer, review_date) -> str",
-                    "ChangeRequestDAO.reject(request_id, reviewer, review_date) -> int",
-                    "ChangeRequestDAO.list_by_status(status) -> list[Row]",
-                    "ChangeRequestDAO.count_pending() -> int",
-                    "StudentDAO.search(keyword, class_name, status) -> list[Student]",
-                ],
-                view_file="ui/change_view.py",
-            ),
-            text="  学籍异动  ",
-        )
+        # ---------------- 8. 学籍异动（P5，已完成） ----------------
+        notebook.add(ChangeView(notebook, user=self.user), text="  学籍异动  ")
 
         # ---------------- 9. 通知公告（P4） ----------------
         notebook.add(
