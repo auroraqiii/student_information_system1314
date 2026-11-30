@@ -4,9 +4,13 @@
 """
 
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 
 from dao.user_dao import UserDAO
+
+# 程序 logo 的路径
+LOGO_PATH = Path(__file__).resolve().parent.parent / "images" / "logo_120.png"
 
 
 class LoginView(ttk.Frame):
@@ -24,10 +28,17 @@ class LoginView(ttk.Frame):
         box = ttk.Frame(self)
         box.place(relx=0.5, rely=0.44, anchor="center")
 
+        # 先放 logo
+        try:
+            logo = tk.PhotoImage(file=str(LOGO_PATH))
+            logo_label = ttk.Label(box, image=logo)
+            logo_label.image = logo     # 必须留个引用，否则图片会被回收掉不显示
+            logo_label.pack(pady=(0, 8))
+        except Exception:
+            pass
+
         ttk.Label(box, text="学生信息管理系统",
                   font=("Microsoft YaHei", 19, "bold")).pack(pady=(0, 6))
-        ttk.Label(box, text="《面向对象程序设计实训》 · 移动软件 25 级",
-                  foreground="#888").pack(pady=(0, 26))
 
         form = ttk.Frame(box)
         form.pack()

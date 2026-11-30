@@ -34,8 +34,18 @@ class App(tk.Tk):
         self.current_user = None
         self.now_frame = None
 
+        self.set_icon()
         self.set_style()
         self.show_login()
+
+    def set_icon(self):
+        # 设置窗口左上角那个小图标
+        try:
+            self.icon_photo = tk.PhotoImage(file=str(BASE_DIR / "images" / "logo_32.png"))
+            self.iconphoto(True, self.icon_photo)
+        except Exception:
+            # 图片找不到或者格式不支持就算了，不影响程序运行
+            pass
 
     def set_style(self):
         # 设置中文字体，不然界面上的字会很难看

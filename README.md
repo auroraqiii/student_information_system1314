@@ -47,6 +47,11 @@ python main.py        # 启动
 ```text
 grade-system/
 ├── main.py                  程序入口：建库 → 登录 → 主窗口
+├── images/                  ★ 程序 logo
+│   ├── logo_src.png         源图（想换 logo 就覆盖它，再跑 tools/make_logo.py）
+│   ├── logo.png             处理后的原尺寸（白底已抠成透明）
+│   ├── logo_120.png         登录页用
+│   └── logo_32.png          标题栏和窗口图标用
 ├── db/
 │   ├── schema.sql           建表语句（8 张表，唯一数据来源，只有组长能改）
 │   ├── seed.py              重建数据库 + 生成演示数据

@@ -8,6 +8,7 @@
 """
 
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 
 from ui.attendance_view import AttendanceView
@@ -20,6 +21,8 @@ from ui.score_query_view import ScoreQueryView
 from ui.stats_view import StatsView
 from ui.student_view import StudentView
 from ui.user_view import UserView
+
+LOGO_PATH = Path(__file__).resolve().parent.parent / "images" / "logo_32.png"
 
 
 class MainWindow(ttk.Frame):
@@ -35,6 +38,15 @@ class MainWindow(ttk.Frame):
         # ---------- 顶部标题栏 ----------
         header = ttk.Frame(self, padding=(18, 12))
         header.pack(fill="x")
+
+        # 标题旁边放个小 logo
+        try:
+            logo = tk.PhotoImage(file=str(LOGO_PATH))
+            logo_label = ttk.Label(header, image=logo)
+            logo_label.image = logo     # 保留引用，不然图片不显示
+            logo_label.pack(side="left", padx=(0, 8))
+        except Exception:
+            pass
 
         ttk.Label(header, text="学生信息管理系统",
                   font=("Microsoft YaHei", 15, "bold")).pack(side="left")
