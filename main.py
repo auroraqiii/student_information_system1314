@@ -1,6 +1,6 @@
 """程序入口：初始化数据库 → 登录 → 主窗口。
 
-启动方式（在 grade-system 目录下）：
+启动方式：
     python main.py
 """
 
@@ -95,7 +95,7 @@ def main() -> None:
         messagebox.showwarning(
             "还没有初始数据",
             "数据库里没有任何账号。\n\n"
-            "请先在 grade-system 目录下执行：\n\n"
+            "请先执行：\n\n"
             "    python db/seed.py\n\n"
             "然后重新运行 python main.py。",
         )
