@@ -1,0 +1,9 @@
+# 统一换行符：库里存 LF，检出时由各人 Git 自己决定
+# 不加这个文件，5 个人在不同机器上改同一个文件时，容易出现"整个文件都变了"的假 diff
+* text=auto
+
+# 图片、数据库按二进制处理，Git 不要尝试合并或转换
+*.png binary
+*.jpg binary
+*.db binary
+*.ico binary

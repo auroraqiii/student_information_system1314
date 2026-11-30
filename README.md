@@ -1,0 +1,140 @@
+# 学生信息管理系统（X6）
+
+《面向对象程序设计实训》小组项目（移动软件 25 级，第 13~14 周）
+技术栈：Python 3.11 + tkinter/ttk + sqlite3（全部标准库，机房零安装）
+
+---
+
+## 一、5 分钟跑起来
+
+```bash
+python db/seed.py     # 重建数据库并生成演示数据（表结构变了必须重跑）
+python main.py        # 启动
+```
+
+登录账号：
+
+| 用户名 | 密码 | 角色 | 说明 |
+|---|---|---|---|
+| admin | admin123 | 教务管理员 | 全部功能 |
+| teacher | 123456 | 教师 | 教学相关 |
+| 20250001 | 123456 | 学生 | 用户名就是学号 |
+
+`db/seed.py` 会**删掉旧库重建**，生成：100 名学生（4 名休学）、5 门课程、
+365 条选课、308 条成绩、1420 条考勤、9 条学籍异动（6 条待审批）、5 条公告。
+
+随机种子固定为 2025，所以 **5 个人生成的演示数据完全一样**，联调不会对不上数。
+
+---
+
+## 二、任务书六条要求 → 十个页签（答辩直接照这张表讲）
+
+| 任务书要求 | 对应页签 | 负责人 |
+|---|---|---|
+| 1. 用户与权限管理 | 用户与权限 | P1 |
+| 2. 学生信息与学籍管理 | 学生档案（✅ 已完成）+ 学籍异动 | P1 / P5 |
+| 3. 课程与教学管理 | 课程管理 + 选课与课表 | P5 / P4 |
+| 4. 成绩与学业管理 | 成绩录入 + 成绩查询 + 统计分析 | P1 / P2 |
+| 5. 考勤与日常事务 | 考勤管理 | P3 |
+| 6. 通知公告 | 通知公告 | P4 |
+
+**答辩技巧**：老师问"任务书要求都做了吗"，就照着这张表从左念到右，每一项对应一个页签。
+
+---
+
+## 三、目录结构
+
+```text
+grade-system/
+├── main.py                  程序入口：建库 → 登录 → 主窗口
+├── db/
+│   ├── schema.sql           建表语句（8 张表，唯一数据来源，只有组长能改）
+│   ├── seed.py              重建数据库 + 生成演示数据
+│   └── app.db               运行后生成，不进 git
+├── models/                  实体类：只描述数据 + 自身校验，不碰 SQL 和界面
+│   ├── student.py  course.py  score.py  user.py
+│   └── enrollment.py  attendance.py  change_request.py  notice.py   ← X6 新增
+├── dao/                     数据访问：只写 SQL
+│   ├── db.py                连接与建库
+│   ├── base_dao.py          通用 CRUD 基类（继承 + 模板方法，答辩考点）
+│   └── *_dao.py             学生 / 课程 / 成绩 / 用户 / 选课 / 考勤 / 异动 / 公告
+├── services/                业务逻辑：只做计算，不碰 SQL 和界面
+│   ├── stats.py             统计与排名
+│   ├── analysis.py          学业预警（拓展选做）
+│   └── exporter.py          导出 CSV / Excel / HTML / 课表
+├── ui/                      界面：只画界面、调 service 和 dao
+│   ├── login_view.py        登录页
+│   ├── main_window.py       主窗口 + 十个页签
+│   ├── student_view.py      ★ 学生档案（已完整实现，全组样板）
+│   └── placeholder.py       未完成模块的占位页
+├── tools/db_peek.py         不写 SQL 也能看库里的数据
+├── tests/                   单元测试
+└── docs/
+    ├── 组长手册.md          组长专用：分工、10 天、读码路线、集成日、答辩稿
+    ├── 任务卡.md            组员每人一张
+    ├── screenshots/         报告"系统实现"章用的截图
+    └── log/                 实训日志，每人每天一个 md
+```
+
+**分层规矩**：`ui → services → dao → db`，只能单向依赖。
+界面里不许出现 SQL，DAO 里不许出现 tkinter。
+
+---
+
+## 四、分工与工作量
+
+| 角色 | 模块 | 主要文件 | 工作量 |
+|---|---|---|---|
+| **P1 组长** | 框架、登录、学生档案、成绩录入、成绩查询、用户与权限、集成、打包 | `main.py`、`ui/login_view.py`、`ui/main_window.py`、`ui/student_view.py`、`ui/score_*_view.py`、`ui/user_view.py` | ≈56% |
+| **P2** | 统计分析 + 学业排名 | `services/stats.py`、`ui/stats_view.py`、`tests/test_stats.py` | ≈12% |
+| **P3** | 考勤管理 | `ui/attendance_view.py`（DAO 已给） | ≈12% |
+| **P4** | 选课与课表 + 通知公告 | `ui/enroll_view.py`、`ui/notice_view.py`、`services/exporter.py` | ≈10% |
+| **P5** | 课程管理 + 学籍异动审批 | `ui/course_view.py`、`ui/change_view.py` | ≈10% |
+
+> 组长先读 `docs/组长手册.md`；组员各领一张 `docs/任务卡.md`。
+
+---
+
+## 五、数据层已经写好了什么（组员不用写 SQL）
+
+| DAO | 已实现的方法 |
+|---|---|
+| `StudentDAO` | `add / update / delete / get / get_by_sno / search(keyword, class, status) / list_classes / sno_exists / count_by_class / count_by_status / update_status` |
+| `CourseDAO` | `add / update / get / get_by_cno / list_all / list_by_term / labels / cno_exists / terms` |
+| `ScoreDAO` | `add / add_many / update_value / delete / get / fetch_course_scores / fetch_all_scores / fetch_student_detail / fetch_class_detail / search / total_by_class / has_score` |
+| `EnrollmentDAO` | `enroll / drop / has_enrolled / count_active / can_enroll / list_by_student / timetable / list_by_course / credits_of / terms` |
+| `AttendanceDAO` | `add / add_many / delete / list_by_student / list_by_date / list_by_class / summary_by_student / summary_by_class / dates` |
+| `ChangeRequestDAO` | `apply / approve / reject / list_by_status / list_by_student / count_pending / get` |
+| `NoticeDAO` | `add / update / delete / get / list_all / latest` |
+| `UserDAO` | `authenticate / add / change_password / reset_password / set_role / delete / get_by_username / list_all / username_exists` |
+
+组员**只写界面和业务判断**，数据读写全部调这些方法。签名不许改。
+
+---
+
+## 六、已经能跑的功能
+
+- 登录（三种角色、密码错误提示）
+- 学生档案：增删改查、按学号姓名模糊查、按班级筛、**按学籍状态筛**、双击编辑
+- 8 位学号校验、学号唯一校验、新生注册（新增）
+- 删除有成绩 / 选课 / 考勤的学生时被外键拦住，并提示改用"退学"改状态
+- 数据库里已有选课、考勤、异动、公告数据，组员写完界面立刻有东西可显示
+
+---
+
+## 七、常见问题
+
+**Q：`no such column: status` / `no such table: enrollment`**
+A：表结构变了，旧库没这些字段。执行 `python db/seed.py`（它会重建库）。
+
+**Q：`ModuleNotFoundError: No module named 'dao'`**
+A：在 `grade-system` 目录下运行 `python main.py`，不要进 `ui/` 里运行。
+
+**Q：数据被我改乱了想重来**
+A：`python db/seed.py`，一秒重置。
+
+**Q：点了"导出 Excel"报缺少 openpyxl**
+A：`pip install openpyxl`。演示机没网就先交 CSV，CSV 是标准库实现的。
+
+**Q：想看库里数据但不会写 SQL**
+A：`python tools/db_peek.py`

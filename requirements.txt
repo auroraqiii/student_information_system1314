@@ -1,0 +1,6 @@
+# 界面（tkinter）和数据库（sqlite3）都是 Python 标准库，本文件理论上可以空着。
+# 下面两个只在「导出 Excel」和「画图表」时才用得到；
+# 不装也能正常启动和演示，只是点那两个按钮会提示缺少依赖。
+
+openpyxl>=3.1      # 导出 Excel
+matplotlib>=3.7    # 分数段分布柱状图（也可以用 tkinter Canvas 手绘，零依赖）

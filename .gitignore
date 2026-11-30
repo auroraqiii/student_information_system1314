@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 数据库文件不进版本库：每人都用 db/seed.py 本地生成
+*.db
+*.db-journal
+*.sqlite3
+
+# 虚拟环境
+.venv/
+.venv*/
+venv/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 导出的临时文件
+*.xlsx
+*.csv
+exports/
