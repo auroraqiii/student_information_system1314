@@ -111,7 +111,7 @@ class StatsView(ttk.Frame):
             rank_box, columns=columns, show="headings", selectmode="browse"
         )
         for key, text, width, anchor in (
-            ("sno", "学号", 96, "center"),
+            ("sno", "学号", 112, "center"),
             ("name", "姓名", 84, "center"),
             ("total", "总分", 84, "e"),
             ("credit", "学分", 68, "e"),
