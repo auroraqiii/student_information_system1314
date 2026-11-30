@@ -1,87 +1,98 @@
-"""主窗口：顶部用户栏 + 十个功能页（Notebook 标签）。
+"""主窗口
 
-X6 学生信息管理系统 —— 九个业务页 + 一个系统页，正好对上任务书的六条要求：
-    1 用户与权限   → 用户与权限（P1）
-    2 学生信息与学籍 → 学生档案（P1，已完成）+ 学籍异动（P5）
-    3 课程与教学    → 课程管理（P5）+ 选课与课表（P4）
-    4 成绩与学业    → 成绩录入 / 成绩查询（P1）+ 统计分析（P2）
-    5 考勤与日常    → 考勤管理（P3）
-    6 通知公告      → 通知公告（P4）
-
-分工：组长约 60%（框架 + 学生档案 + 成绩两块 + 权限），组员各一块。
-组员完成后把对应的 PlaceholderView 换成自己的 View 类即可，只改 nb.add(...) 那一行。
+上面是标题和当前用户，下面是十个页签。
+登录的人角色不一样，能看到的页签也不一样：
+    教务管理员：全部
+    教师：除了"用户与权限"
+    学生：只有选课与课表、成绩查询、通知公告
 """
-
-from __future__ import annotations
 
 import tkinter as tk
 from tkinter import ttk
 
-from models.user import User
+from ui.attendance_view import AttendanceView
 from ui.change_view import ChangeView
 from ui.course_view import CourseView
-from ui.score_entry_view import ScoreEntryView
-from ui.stats_view import StatsView
-from ui.student_view import StudentView
-from ui.attendance_view import AttendanceView
 from ui.enroll_view import EnrollView
 from ui.notice_view import NoticeView
+from ui.score_entry_view import ScoreEntryView
 from ui.score_query_view import ScoreQueryView
+from ui.stats_view import StatsView
+from ui.student_view import StudentView
 from ui.user_view import UserView
 
 
 class MainWindow(ttk.Frame):
-    def __init__(self, master, user: User, on_logout) -> None:
+    def __init__(self, master, user, on_logout):
         super().__init__(master)
+
         self.user = user
         self.on_logout = on_logout
-        self._build()
 
-    def _build(self) -> None:
+        self.build_ui()
+
+    def build_ui(self):
+        # ---------- 顶部标题栏 ----------
         header = ttk.Frame(self, padding=(18, 12))
         header.pack(fill="x")
 
-        ttk.Label(
-            header, text="学生信息管理系统",
-            font=("Microsoft YaHei", 15, "bold"),
-        ).pack(side="left")
+        ttk.Label(header, text="学生信息管理系统",
+                  font=("Microsoft YaHei", 15, "bold")).pack(side="left")
 
         ttk.Button(header, text="退出登录", command=self.on_logout).pack(side="right")
-        ttk.Label(
-            header, text=f"当前用户：{self.user}", foreground="#555"
-        ).pack(side="right", padx=14)
+        ttk.Label(header, text="当前用户：" + str(self.user),
+                  foreground="#555").pack(side="right", padx=14)
 
         ttk.Separator(self).pack(fill="x")
 
+        # ---------- 页签 ----------
         notebook = ttk.Notebook(self, padding=(14, 10))
         notebook.pack(fill="both", expand=True)
 
-        # ---------------- 1. 学生档案（P1 组长，已完整实现） ----------------
-        notebook.add(StudentView(notebook), text="  学生档案  ")
+        if self.can_see("学生档案"):
+            notebook.add(StudentView(notebook), text="  学生档案  ")
 
-        # ---------------- 2. 课程管理（P5，已完成） ----------------
-        notebook.add(CourseView(notebook), text="  课程管理  ")
+        if self.can_see("课程管理"):
+            notebook.add(CourseView(notebook), text="  课程管理  ")
 
-        # ---------------- 3. 选课与课表（P4，已完成） ----------------
-        notebook.add(EnrollView(notebook), text="  选课与课表  ")
+        if self.can_see("选课与课表"):
+            notebook.add(EnrollView(notebook), text="  选课与课表  ")
 
-        # ---------------- 4. 成绩录入（P1 组长，已完整实现） ----------------
-        notebook.add(ScoreEntryView(notebook), text="  成绩录入  ")
+        if self.can_see("成绩录入"):
+            notebook.add(ScoreEntryView(notebook), text="  成绩录入  ")
 
-        # ---------------- 5. 成绩查询（P1，已完成） ----------------
-        notebook.add(ScoreQueryView(notebook), text="  成绩查询  ")
+        if self.can_see("成绩查询"):
+            notebook.add(ScoreQueryView(notebook), text="  成绩查询  ")
 
-        # ---------------- 6. 统计分析（P2） ----------------
-        notebook.add(StatsView(notebook), text="  统计分析  ")
+        if self.can_see("统计分析"):
+            notebook.add(StatsView(notebook), text="  统计分析  ")
 
-        # ---------------- 7. 考勤管理（P3，已完成） ----------------
-        notebook.add(AttendanceView(notebook), text="  考勤管理  ")
+        if self.can_see("考勤管理"):
+            notebook.add(AttendanceView(notebook), text="  考勤管理  ")
 
-        # ---------------- 8. 学籍异动（P5，已完成） ----------------
-        notebook.add(ChangeView(notebook, user=self.user), text="  学籍异动  ")
+        if self.can_see("学籍异动"):
+            notebook.add(ChangeView(notebook, user=self.user), text="  学籍异动  ")
 
-        # ---------------- 9. 通知公告（P4，已完成） ----------------
-        notebook.add(NoticeView(notebook, publisher=str(self.user)), text="  通知公告  ")
+        if self.can_see("通知公告"):
+            notebook.add(NoticeView(notebook, publisher=str(self.user)),
+                         text="  通知公告  ")
 
-        # ---------------- 10. 用户与权限（P1，已完成） ----------------
-        notebook.add(UserView(notebook), text="  用户与权限  ")
+        if self.can_see("用户与权限"):
+            notebook.add(UserView(notebook), text="  用户与权限  ")
+
+    def can_see(self, page_name):
+        # 教务管理员什么都能看
+        if self.user.role == "admin":
+            return True
+
+        # 教师不能管账号
+        if self.user.role == "teacher":
+            if page_name == "用户与权限":
+                return False
+            return True
+
+        # 学生只看跟自己有关的三个页面
+        student_pages = ("选课与课表", "成绩查询", "通知公告")
+        if page_name in student_pages:
+            return True
+        return False
