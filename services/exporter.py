@@ -10,7 +10,9 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from dao.enrollment_dao import EnrollmentDAO
 from dao.score_dao import ScoreDAO
+from models.course import WEEKDAYS
 
 
 def export_scores_csv(path: str | Path, class_name: str = "", course_id: int | None = None) -> int:
@@ -40,14 +42,21 @@ def export_scores_excel(path: str | Path, class_name: str = "", course_id: int |
 
 
 def export_timetable_csv(path: str | Path, student_id: int, term: str) -> int:
-    """TODO(P4): 导出个人课表为 CSV（X6 明确要求"课表的查看与导出"）。
+    """导出个人课表为 CSV（P4 的选课页调用）。
 
-    数据取 `EnrollmentDAO().timetable(student_id, term)`，
-    列：星期、节次、课程号、课程名称、教师、教室、学分。
-    星期要转成中文（周一…周五），别直接输出 1~7，老师看不懂。
-    用 `utf-8-sig` 编码，否则 Excel 打开中文乱码。
+    星期要转成"周一…周五"，直接输出 1~7 老师看不懂；
+    编码用 utf-8-sig，否则 Excel 打开中文乱码。
     """
-    raise NotImplementedError("TODO(P4): 实现课表导出")
+    rows = EnrollmentDAO().timetable(student_id, term)
+    with open(path, "w", newline="", encoding="utf-8-sig") as fp:
+        writer = csv.writer(fp)
+        writer.writerow(["星期", "节次", "课程号", "课程名称", "教师", "教室", "学分"])
+        for r in rows:
+            writer.writerow([
+                WEEKDAYS.get(int(r["weekday"]), str(r["weekday"])),
+                r["period"], r["cno"], r["cname"], r["teacher"], r["classroom"], r["credit"],
+            ])
+    return len(rows)
 
 
 def export_analysis_html(path: str | Path, class_name: str) -> int:

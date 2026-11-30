@@ -24,6 +24,8 @@ from ui.placeholder import PlaceholderView
 from ui.score_entry_view import ScoreEntryView
 from ui.student_view import StudentView
 from ui.attendance_view import AttendanceView
+from ui.enroll_view import EnrollView
+from ui.notice_view import NoticeView
 
 
 class MainWindow(ttk.Frame):
@@ -58,32 +60,8 @@ class MainWindow(ttk.Frame):
         # ---------------- 2. 课程管理（P5，已完成） ----------------
         notebook.add(CourseView(notebook), text="  课程管理  ")
 
-        # ---------------- 3. 选课与课表（P4） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "选课与课表",
-                "P4",
-                [
-                    "左侧选学生（按学号/姓名搜），右侧列出全部课程，带容量与已选人数",
-                    "「选课」调 EnrollmentDAO.enroll；选之前先 can_enroll 问一句，好弹中文提示",
-                    "「退课」调 drop（只改状态不删行，能查选课历史）",
-                    "下方课表：按 星期 × 节次 显示，导出 CSV（调 exporter.export_timetable_csv）",
-                    "同时显示已选总学分（credits_of），这是 X6 明确要求的",
-                ],
-                [
-                    "EnrollmentDAO.enroll(student_id, course_id, term, today) -> int",
-                    "EnrollmentDAO.drop(student_id, course_id, term) -> int",
-                    "EnrollmentDAO.can_enroll(student_id, course_id, term, capacity) -> (bool, str)",
-                    "EnrollmentDAO.timetable(student_id, term) -> list[Row]",
-                    "EnrollmentDAO.list_by_student(student_id, term) -> list[Row]",
-                    "EnrollmentDAO.credits_of(student_id, term) -> float",
-                    "exporter.export_timetable_csv(path, student_id, term) -> int",
-                ],
-                view_file="ui/enroll_view.py",
-            ),
-            text="  选课与课表  ",
-        )
+        # ---------------- 3. 选课与课表（P4，已完成） ----------------
+        notebook.add(EnrollView(notebook), text="  选课与课表  ")
 
         # ---------------- 4. 成绩录入（P1 组长，已完整实现） ----------------
         notebook.add(ScoreEntryView(notebook), text="  成绩录入  ")
@@ -141,29 +119,8 @@ class MainWindow(ttk.Frame):
         # ---------------- 8. 学籍异动（P5，已完成） ----------------
         notebook.add(ChangeView(notebook, user=self.user), text="  学籍异动  ")
 
-        # ---------------- 9. 通知公告（P4） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "通知公告",
-                "P4",
-                [
-                    "列表显示标题、发布人、日期，置顶的排最前（pinned=1）",
-                    "新增 / 编辑 / 删除，正文用 tkinter.Text 多行输入",
-                    "双击某条 → 弹窗看全文；置顶用 Checkbutton",
-                    "这一页做起来最快，可以顺手把「选课与课表」的截图一起补了",
-                ],
-                [
-                    "NoticeDAO.add(notice) -> int",
-                    "NoticeDAO.update(notice) -> int",
-                    "NoticeDAO.delete(notice_id) -> int",
-                    "NoticeDAO.list_all(limit) -> list[Notice]",
-                    "NoticeDAO.get(notice_id) -> Notice | None",
-                ],
-                view_file="ui/notice_view.py",
-            ),
-            text="  通知公告  ",
-        )
+        # ---------------- 9. 通知公告（P4，已完成） ----------------
+        notebook.add(NoticeView(notebook, publisher=str(self.user)), text="  通知公告  ")
 
         # ---------------- 10. 用户与权限（P1 组长） ----------------
         notebook.add(
