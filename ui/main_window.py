@@ -21,6 +21,7 @@ from models.user import User
 from ui.change_view import ChangeView
 from ui.course_view import CourseView
 from ui.placeholder import PlaceholderView
+from ui.stats_view import StatsView
 from ui.student_view import StudentView
 
 
@@ -131,29 +132,7 @@ class MainWindow(ttk.Frame):
         )
 
         # ---------------- 6. 统计分析（P2） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "统计分析",
-                "P2",
-                [
-                    "选一门课 → 人数、平均分、最高分、最低分、及格率",
-                    "分数段柱状图（0-59 / 60-69 / 70-79 / 80-89 / 90-100）",
-                    "按班级出「总分 + 学分 + 排名」表，名次用 RANK 语义（并列同名次、下一名跳号）",
-                    "先写函数再用 unittest 测一遍，别直接在界面上试",
-                ],
-                [
-                    "stats.course_stats(course_id) -> dict          # 已实现，照它写",
-                    "stats.rank_by_total(class_name) -> list[tuple[str, str, float, int]]",
-                    "stats.score_distribution(course_id) -> dict",
-                    "stats.overall_pass_rate() -> float",
-                    "ScoreDAO.total_by_class(class_name) -> list[Row]",
-                    "EnrollmentDAO.credits_of(student_id, term) -> float",
-                ],
-                view_file="ui/stats_view.py",
-            ),
-            text="  统计分析  ",
-        )
+        notebook.add(StatsView(notebook), text="  统计分析  ")
 
         # ---------------- 7. 考勤管理（P3） ----------------
         notebook.add(
