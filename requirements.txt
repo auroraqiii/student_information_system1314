@@ -4,3 +4,6 @@
 
 openpyxl>=3.1      # 导出 Excel
 matplotlib>=3.7    # 分数段分布柱状图（也可以用 tkinter Canvas 手绘，零依赖）
+
+# 下面这个只有「换 logo」时会用到（python tools/make_logo.py），程序运行不需要
+# pillow>=10
