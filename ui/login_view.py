@@ -28,10 +28,10 @@ class LoginView(ttk.Frame):
             box, text="学生信息管理系统",
             font=("Microsoft YaHei", 19, "bold"),
         ).pack(pady=(0, 6))
-        ttk.Label(
-            box, text="《面向对象程序设计实训》 · 移动软件 25 级 · 第 13~14 周",
-            foreground="#888",
-        ).pack(pady=(0, 26))
+        # ttk.Label(
+        #     box, text="《面向对象程序设计实训》 · 移动软件 25 级 · 第 13~14 周",
+        #     foreground="#888",
+        # ).pack(pady=(0, 26))
 
         form = ttk.Frame(box)
         form.pack()

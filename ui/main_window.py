@@ -21,6 +21,7 @@ from models.user import User
 from ui.change_view import ChangeView
 from ui.course_view import CourseView
 from ui.placeholder import PlaceholderView
+from ui.score_entry_view import ScoreEntryView
 from ui.student_view import StudentView
 
 
@@ -83,30 +84,8 @@ class MainWindow(ttk.Frame):
             text="  选课与课表  ",
         )
 
-        # ---------------- 4. 成绩录入（P1 组长） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "成绩录入",
-                "P1 组长",
-                [
-                    "选课程 → 表格列出「选了这门课」的学生（EnrollmentDAO.list_by_course）",
-                    "逐行填分数，一次提交；也支持搜学号单条录入",
-                    "校验：0~100、非数字提示、同一学生同一课程不能重复",
-                    "重复录入时给出友好提示，不要直接抛数据库异常",
-                    "录入完成后显示「本次成功 N 条，失败 M 条」",
-                ],
-                [
-                    "ScoreDAO.add(student_id, course_id, score, exam_date) -> int",
-                    "ScoreDAO.add_many(records: list[tuple]) -> int   # 整体事务，失败全回滚",
-                    "ScoreDAO.has_score(student_id, course_id) -> bool",
-                    "EnrollmentDAO.list_by_course(course_id, term) -> list[Row]",
-                    "CourseDAO.list_all() -> list[Course]",
-                ],
-                view_file="ui/score_entry_view.py",
-            ),
-            text="  成绩录入  ",
-        )
+        # ---------------- 4. 成绩录入（P1 组长，已完整实现） ----------------
+        notebook.add(ScoreEntryView(notebook), text="  成绩录入  ")
 
         # ---------------- 5. 成绩查询（P1 组长） ----------------
         notebook.add(

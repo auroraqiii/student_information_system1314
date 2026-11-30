@@ -105,6 +105,17 @@ class ScoreDAO(BaseDAO):
             (class_name,),
         )
 
+    def map_by_course(self, course_id: int) -> dict[int, float]:
+        """某门课"学生 id → 分数"的字典。成绩录入页用它标出"已录过"的行。
+
+        一次查完拿成字典，比在循环里一行一行查快得多
+        （60 个学生就是 1 次查询 vs 60 次查询）。
+        """
+        rows = self._rows(
+            "SELECT student_id, score FROM score WHERE course_id = ?", (course_id,)
+        )
+        return {int(r["student_id"]): float(r["score"]) for r in rows}
+
     def has_score(self, student_id: int, course_id: int) -> bool:
         """录入前判重，让界面能给出友好提示（数据库唯一约束是最后一道防线）。"""
         return self._row(

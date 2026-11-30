@@ -97,10 +97,14 @@ class EnrollmentDAO(BaseDAO):
         )
 
     def list_by_course(self, course_id: int, term: str) -> list[sqlite3.Row]:
-        """某门课的选课名单（教师视角）。字段：sno, name, class_name。"""
+        """某门课的选课名单（教师视角）。字段：student_id, sno, name, class_name。
+
+        `student_id` 必须带出来：成绩录入要拿它写入 score 表，
+        只有学号是不够的（成绩表存的是 id 不是学号）。
+        """
         return self._rows(
             """
-            SELECT st.sno, st.name, st.class_name
+            SELECT st.id AS student_id, st.sno, st.name, st.class_name
               FROM enrollment e
               JOIN student st ON st.id = e.student_id
              WHERE e.course_id = ? AND e.term = ? AND e.status = '已选'
