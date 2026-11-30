@@ -97,13 +97,13 @@ class DailyCheckView(ttk.Frame):
         date_str = self.date_var.get()
         self._refresh_class_options()
 
-        if class_name == ALL_CLASSES:
-            self.tree.delete(*self.tree.get_children())
-            self.status.config(text="请先选择一个班级进行查询")
-            return
+        # ⚠️ 关键点：如果选的是“全部班级”，就把传给底层 SQL 的值变成空字符串 ""
+        search_class = "" if class_name == ALL_CLASSES else class_name
 
-        students = self.stu_dao.search(keyword="", class_name=class_name, status="")
-        existing_records = self.att_dao.list_by_date(date_str, class_name)
+        # 传空字符串时，组长写好的底层 DAO 会自动忽略班级条件，查出所有人
+        students = self.stu_dao.search(keyword="", class_name=search_class, status="")
+        existing_records = self.att_dao.list_by_date(date_str, search_class)
+
         att_map = {str(row["sno"]): row["status"] for row in existing_records}
 
         self.tree.delete(*self.tree.get_children())
@@ -111,7 +111,9 @@ class DailyCheckView(ttk.Frame):
             current_status = att_map.get(stu.sno, "未打卡")
             self.tree.insert("", "end", iid=str(stu.id), values=(stu.sno, stu.name, current_status, ""))
 
-        self.status.config(text=f"日期 {date_str} | 班级 {class_name} | 共 {len(students)} 人")
+        # 状态栏的提示文字稍微美化一下
+        display_class = "全部班级" if class_name == ALL_CLASSES else class_name
+        self.status.config(text=f"日期 {date_str} | 班级 {display_class} | 共 {len(students)} 人")
 
     def _refresh_class_options(self) -> None:
         values = [ALL_CLASSES, *self.stu_dao.list_classes()]
@@ -218,23 +220,34 @@ class ClassSummaryView(ttk.Frame):
 
     def reload(self) -> None:
         class_name = self.class_var.get()
-        if class_name == ALL_CLASSES:
-            messagebox.showinfo("提示", "请选择具体班级查看汇总", parent=self)
-            return
+
+        # 先清空旧数据，防止残留
+        self.tree.delete(*self.tree.get_children())
 
         try:
-            # 调用组长写好的底层汇总方法
-            rows = self.att_dao.summary_by_class(class_name)
-            self.tree.delete(*self.tree.get_children())
+            if class_name == ALL_CLASSES:
+                # 💡 终极方案：如果是全部班级，分三次查，把数据拼起来！
+                classes = self.stu_dao.list_classes()
+                all_rows = []
+                for c in classes:
+                    # 调用底层查这个班的数据
+                    class_rows = self.att_dao.summary_by_class(c)
+                    all_rows.extend(class_rows)
+
+                # 拼接后手动按出勤率从小到大排个序 (缺勤多排前)
+                rows = sorted(all_rows, key=lambda x: x['rate'] if x['rate'] is not None else 0.0)
+            else:
+                # 如果是具体班级，正常查
+                rows = self.att_dao.summary_by_class(class_name)
+
+            # 把数据塞进表格
             for r in rows:
-                # 格式化出勤率，转成百分比
                 rate_str = f"{r['rate'] * 100:.1f}%" if r['rate'] is not None else "0%"
                 self.tree.insert("", "end", values=(
                     r['sno'], r['name'], r['total'], r['absent'], r['late'], r['early'], rate_str, ""
                 ))
         except Exception as e:
             messagebox.showerror("查询失败", str(e), parent=self)
-
 
 # =====================================================================
 # 子页 3：学生个人流水（查具体某个人）
