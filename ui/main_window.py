@@ -20,13 +20,14 @@ from tkinter import ttk
 from models.user import User
 from ui.change_view import ChangeView
 from ui.course_view import CourseView
-from ui.placeholder import PlaceholderView
 from ui.score_entry_view import ScoreEntryView
 from ui.stats_view import StatsView
 from ui.student_view import StudentView
 from ui.attendance_view import AttendanceView
 from ui.enroll_view import EnrollView
 from ui.notice_view import NoticeView
+from ui.score_query_view import ScoreQueryView
+from ui.user_view import UserView
 
 
 class MainWindow(ttk.Frame):
@@ -67,27 +68,8 @@ class MainWindow(ttk.Frame):
         # ---------------- 4. 成绩录入（P1 组长，已完整实现） ----------------
         notebook.add(ScoreEntryView(notebook), text="  成绩录入  ")
 
-        # ---------------- 5. 成绩查询（P1 组长） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "成绩查询",
-                "P1 组长",
-                [
-                    "四个筛选条件：学号/姓名关键字、班级、课程、及格与否，可组合",
-                    "表格显示：学号、姓名、班级、课程、成绩、考试日期",
-                    "不及格的分数标红（Treeview 用 tag 设置前景色）",
-                    "支持修改单条成绩、删除单条成绩",
-                ],
-                [
-                    "ScoreDAO.search(keyword, class_name, course_id) -> list[sqlite3.Row]",
-                    "ScoreDAO.update_value(score_id, value, exam_date) -> int",
-                    "ScoreDAO.delete(score_id) -> int",
-                ],
-                view_file="ui/score_query_view.py",
-            ),
-            text="  成绩查询  ",
-        )
+        # ---------------- 5. 成绩查询（P1，已完成） ----------------
+        notebook.add(ScoreQueryView(notebook), text="  成绩查询  ")
 
         # ---------------- 6. 统计分析（P2） ----------------
         notebook.add(StatsView(notebook), text="  统计分析  ")
@@ -101,26 +83,5 @@ class MainWindow(ttk.Frame):
         # ---------------- 9. 通知公告（P4，已完成） ----------------
         notebook.add(NoticeView(notebook, publisher=str(self.user)), text="  通知公告  ")
 
-        # ---------------- 10. 用户与权限（P1 组长） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "用户与权限",
-                "P1 组长",
-                [
-                    "账号列表：用户名、角色（教务管理员 / 教师 / 学生）、关联学号",
-                    "新增账号、重置密码（改为 123456 并提示）、删除账号",
-                    "权限：登录后按角色隐藏页签（学生只看自己成绩/课表/公告）",
-                    "学生账号的用户名就是学号，登录后自动定位到自己那条记录",
-                ],
-                [
-                    "UserDAO.list_all() -> list[User]",
-                    "UserDAO.add(user) -> int",
-                    "UserDAO.reset_password(username, new) -> int",
-                    "UserDAO.delete(username) -> int",
-                    "User.is_admin / User.is_student",
-                ],
-                view_file="ui/user_view.py",
-            ),
-            text="  用户与权限  ",
-        )
+        # ---------------- 10. 用户与权限（P1，已完成） ----------------
+        notebook.add(UserView(notebook), text="  用户与权限  ")
