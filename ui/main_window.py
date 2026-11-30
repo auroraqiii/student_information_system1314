@@ -20,6 +20,7 @@ from tkinter import ttk
 from models.user import User
 from ui.placeholder import PlaceholderView
 from ui.student_view import StudentView
+from ui.attendance_view import AttendanceView
 
 
 class MainWindow(ttk.Frame):
@@ -176,31 +177,7 @@ class MainWindow(ttk.Frame):
         )
 
         # ---------------- 7. 考勤管理（P3） ----------------
-        notebook.add(
-            PlaceholderView(
-                notebook,
-                "考勤管理",
-                "P3",
-                [
-                    "顶部选日期 + 班级 → 列出该班学生，逐行选「出勤/迟到/早退/缺勤/请假」",
-                    "批量保存调 AttendanceDAO.add_many（一个事务，失败全回滚）",
-                    "第二个子页：班级考勤汇总，按出勤率倒序，缺勤多的排最前",
-                    "第三个子页：单个学生的考勤流水 + 各状态次数",
-                    "统计公式统一用 AttendanceDAO.summary_*，别在界面里自己再算一遍",
-                ],
-                [
-                    "AttendanceDAO.add(student_id, date, status, course_id, remark) -> int",
-                    "AttendanceDAO.add_many(records: list[tuple]) -> int",
-                    "AttendanceDAO.list_by_date(date, class_name) -> list[Row]",
-                    "AttendanceDAO.summary_by_class(class_name) -> list[Row]",
-                    "AttendanceDAO.summary_by_student(student_id) -> dict",
-                    "AttendanceDAO.dates() -> list[str]",
-                ],
-                view_file="ui/attendance_view.py",
-            ),
-            text="  考勤管理  ",
-        )
-
+        notebook.add(AttendanceView(notebook), text="  考勤管理  ")
         # ---------------- 8. 学籍异动（P5） ----------------
         notebook.add(
             PlaceholderView(
