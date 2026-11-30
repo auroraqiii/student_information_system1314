@@ -1,7 +1,7 @@
 # 学生信息管理系统（X6）
 
 《面向对象程序设计实训》小组项目（移动软件 25 级，第 13~14 周）
-技术栈：Python 3.11 + tkinter/ttk + sqlite3（全部标准库，机房零安装）
+技术栈：Python 3.11 + tkinter/ttk + sqlite3（全部标准库）
 
 ---
 
@@ -83,6 +83,11 @@ grade-system/
 
 **分层规矩**：`ui → services → dao → db`，只能单向依赖。
 界面里不许出现 SQL，DAO 里不许出现 tkinter。
+
+> **`__init__.py` 是空文件，不要删。** `dao/`、`models/`、`services/`、`ui/`、`tests/` 里各有一个 0 字节的
+> `__init__.py`，它的作用是告诉 Python「这个文件夹是一个包」，这样 `from ui.student_view import StudentView`
+> 才能正常工作。删掉在 Python 3 下通常还能跑（命名空间包兜底），但打包成 exe、换机器、或者有同名目录时
+> 就会出现莫名其妙的 ImportError —— 留着不占空间，也省得排查。
 
 ---
 
